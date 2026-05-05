@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЗОРЯНІ ВІЙНИ // Академія Джедаїв</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --gold: #FFE81A;
+    --gold-dim: #B8A800;
+    --blue: #00BFFF;
+    --blue-dim: #005F7F;
+    --red: #FF3A3A;
+    --green: #39FF14;
+    --dark: #04080F;
+    --dark2: #0A1020;
+    --dark3: #0F1A2E;
+    --panel: rgba(0,30,60,0.85);
+    --border: rgba(0,191,255,0.3);
+    --text: #C8D8E8;
+    --text-dim: #7899AA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* STARFIELD */
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: white; animation: twinkle var(--d) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: var(--o); transform: scale(1); }
+    50% { opacity: calc(var(--o) * 0.3); transform: scale(0.7); }
+  }
+
+  /* CRAWL INTRO */
+  #intro {
+    position: fixed; inset: 0; z-index: 200;
+    background: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .crawl-container {
+    perspective: 250px;
+    width: 100%; height: 60vh;
+    overflow: hidden;
+    display: flex; align-items: flex-end;
+  }
+  .crawl {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    color: var(--gold);
+    width: 60%;
+    margin: 0 auto;
+    transform-origin: bottom center;
+    transform: rotateX(20deg);
+    animation: crawl 14s linear forwards;
+  }
+  .crawl h1 { font-size: 1.8em; margin-bottom: 0.5em; letter-spacing: 0.2em; }
+  .crawl p { font-size: 0.9em; line-height: 1.9; margin-bottom: 1em; color: var(--gold); }
+  @keyframes crawl {
+    from { transform: rotateX(20deg) translateY(80%); }
+    to   { transform: rotateX(20deg) translateY(-300%); }
+  }
+  .episode-label {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--blue);
+    font-size: 0.75em;
+    letter-spacing: 0.4em;
+    margin-bottom: 1em;
+    text-transform: uppercase;
+    animation: fadeLabel 3s ease-out forwards;
+  }
+  @keyframes fadeLabel { 0%,50% { opacity: 1; } 100% { opacity: 0; } }
+  #skip-intro {
+    position: absolute; bottom: 30px; right: 30px;
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: 'Orbitron', sans-serif;
+    font-size: 0.7em; padding: 8px 20px; cursor: pointer;
+    letter-spacing: 0.15em;
+    transition: all 0.2s;
+  }
+  #skip-intro:hover { background: var(--gold); color: #000; }
+
+  /* MAIN LAYOUT */
+  #app { position: relative; z-index: 1; display: none; }
+
+  /* HUD TOP */
+  .hud-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: linear-gradient(180deg, rgba(4,8,15,0.98) 0%, transparent 100%);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .hud-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7em; letter-spacing: 0.3em;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold);
+  }
+  .hud-stats {
+    display: flex; gap: 24px; align-items: center;
+  }
+  .stat-item {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75em;
+  }
+  .stat-val { color: var(--gold); font-size: 1.4em; display: block; }
+  .stat-label { color: var(--text-dim); font-size: 0.8em; letter-spacing: 0.1em; }
+  .xp-bar-wrap { width: 160px; }
+  .xp-bar-track {
+    height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; overflow: hidden; margin-top: 4px;
+    border: 1px solid var(--border);
+  }
+  .xp-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold));
+    border-radius: 3px; transition: width 0.6s ease;
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  /* SCREENS */
+  .screen { display: none; padding: 90px 20px 40px; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* DISPATCH / HOME */
+  #screen-home {
+    max-width: 900px; margin: 0 auto;
+  }
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--gold);
+    font-size: 0.65em; letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mentor-card {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 20px;
+    margin-bottom: 28px;
+    position: relative; overflow: hidden;
+  }
+  .mentor-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--blue), var(--gold));
+  }
+  .mentor-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--dark3);
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(0,191,255,0.4);
+  }
+  .mentor-name {
+    font-family: 'Orbitron', sans-serif; font-size: 0.7em;
+    color: var(--blue); letter-spacing: 0.2em; margin-bottom: 6px;
+  }
+  .mentor-text { font-size: 1em; line-height: 1.6; color: var(--text); }
+
+  .missions-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .missions-grid { grid-template-columns: 1fr; } }
+
+  .mission-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 18px 20px;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .mission-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,232,26,0.15);
+    transform: translateY(-2px);
+  }
+  .mission-card.done {
+    border-color: var(--green);
+    opacity: 0.75;
+  }
+  .mission-card.done::after {
+    content: '✓ ВИКОНАНО';
+    position: absolute; right: 12px; top: 12px;
+    font-family: 'Orbitron', sans-serif; font-size: 0.55em;
+    color: var(--green); letter-spacing: 0.15em;
+  }
+  .mission-icon { font-size: 2em; margin-bottom: 8px; }
+  .mission-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7em; color: var(--gold); letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .mission-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65em; color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .mission-desc { font-size: 0.9em; line-height: 1.5; color: var(--text); }
+  .mission-xp {
+    margin-top: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7em; color: var(--blue);
+  }
+
+  /* TASK SCREENS */
+  .task-screen { max-width: 820px; margin: 0 auto; }
+  .task-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+  }
+  .back-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9em; padding: 8px 14px; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.05em;
+  }
+  .back-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .task-title-block { flex: 1; }
+  .task-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9em; color: var(--gold); letter-spacing: 0.1em;
+  }
+  .task-subtitle { font-size: 0.85em; color: var(--text-dim); margin-top: 2px; }
+
+  /* THEORY BOX */
+  .theory-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 4px; padding: 20px; margin-bottom: 20px;
+  }
+  .theory-box h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65em; color: var(--blue); letter-spacing: 0.3em;
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .theory-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px; margin: 12px 0;
+  }
+  .theory-item {
+    background: rgba(0,191,255,0.05); border: 1px solid rgba(0,191,255,0.2);
+    border-radius: 4px; padding: 12px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .theory-item:hover { border-color: var(--blue); background: rgba(0,191,255,0.1); }
+  .theory-item.active { border-color: var(--gold); background: rgba(255,232,26,0.07); }
+  .theory-item-icon { font-size: 1.8em; margin-bottom: 6px; }
+  .theory-item-name {
+    font-family: 'Orbitron', sans-serif; font-size: 0.6em;
+    color: var(--gold); letter-spacing: 0.1em; margin-bottom: 4px;
+  }
+  .theory-item-sub { font-size: 0.8em; color: var(--text-dim); }
+  .theory-detail {
+    background: rgba(0,0,0,0.4); border-left: 3px solid var(--blue);
+    padding: 14px; border-radius: 0 4px 4px 0; margin-top: 10px;
+    font-size: 0.9em; line-height: 1.7;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
+
+  /* QUIZ / PRACTICE */
+  .practice-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 4px; padding: 20px; margin-bottom: 20px;
+  }
+  .practice-box h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65em; color: var(--green); letter-spacing: 0.3em;
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(57,255,20,0.2);
+  }
+  .progress-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  }
+  .progress-track {
+    flex: 1; height: 4px; background: rgba(255,255,255,0.1);
+    border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--green);
+    border-radius: 2px; transition: width 0.4s;
+    box-shadow: 0 0 6px var(--green);
+  }
+  .progress-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7em; color: var(--text-dim); white-space: nowrap;
+  }
+
+  .question-box {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 18px; margin-bottom: 14px;
+  }
+  .question-text {
+    font-size: 1.05em; line-height: 1.6; margin-bottom: 14px;
+    color: white;
+  }
+  .question-hint {
+    font-size: 0.8em; color: var(--text-dim); margin-bottom: 12px;
+    font-style: italic;
+  }
+  .answers-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  @media (max-width: 500px) { .answers-grid { grid-template-columns: 1fr; } }
+  .answer-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--text); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95em; padding: 12px 14px;
+    cursor: pointer; border-radius: 3px;
+    transition: all 0.2s; text-align: left;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--blue); color: white;
+    background: rgba(0,191,255,0.08);
+  }
+  .answer-btn.correct {
+    border-color: var(--green); color: var(--green);
+    background: rgba(57,255,20,0.1);
+    box-shadow: 0 0 12px rgba(57,255,20,0.2);
+  }
+  .answer-btn.wrong {
+    border-color: var(--red); color: var(--red);
+    background: rgba(255,58,58,0.1);
+  }
+  .answer-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    padding: 12px 16px; border-radius: 4px;
+    font-size: 0.9em; line-height: 1.6;
+    margin-top: 10px; display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok {
+    background: rgba(57,255,20,0.08);
+    border: 1px solid rgba(57,255,20,0.3); color: var(--green);
+  }
+  .feedback-box.fail {
+    background: rgba(255,58,58,0.08);
+    border: 1px solid rgba(255,58,58,0.3); color: #FF8888;
+  }
+
+  .next-btn {
+    background: linear-gradient(90deg, var(--blue-dim), var(--blue));
+    border: none; color: #000;
+    font-family: 'Orbitron', sans-serif; font-size: 0.65em;
+    padding: 12px 28px; cursor: pointer;
+    letter-spacing: 0.2em; margin-top: 12px;
+    border-radius: 2px; transition: all 0.2s;
+    display: none;
+  }
+  .next-btn.show { display: inline-block; }
+  .next-btn:hover { background: var(--gold); box-shadow: 0 0 20px rgba(255,232,26,0.4); }
+
+  /* DRAG & DROP */
+  .drag-area {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .drag-items, .drop-zones { flex: 1; min-width: 200px; }
+  .drag-items h4, .drop-zones h4 {
+    font-family: 'Orbitron', sans-serif; font-size: 0.6em;
+    color: var(--text-dim); letter-spacing: 0.2em;
+    margin-bottom: 10px;
+  }
+  .draggable {
+    background: rgba(0,191,255,0.1); border: 1px solid var(--border);
+    border-radius: 3px; padding: 10px 12px; margin-bottom: 8px;
+    cursor: grab; font-size: 0.9em; transition: all 0.2s;
+    user-select: none;
+  }
+  .draggable:hover { border-color: var(--blue); transform: translateX(3px); }
+  .draggable.dragging { opacity: 0.4; }
+  .drop-zone {
+    min-height: 48px; border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 3px; padding: 10px;
+    margin-bottom: 8px; font-size: 0.85em;
+    transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+  }
+  .drop-zone .zone-label { color: var(--text-dim); font-size: 0.85em; flex-shrink: 0; }
+  .drop-zone.over { border-color: var(--gold); background: rgba(255,232,26,0.05); }
+  .drop-zone.filled { border-style: solid; border-color: var(--green); }
+  .drop-zone.wrong-drop { border-color: var(--red); }
+  .dropped-item {
+    background: rgba(57,255,20,0.1); border: 1px solid var(--green);
+    border-radius: 2px; padding: 4px 8px; font-size: 0.85em;
+    color: var(--green); cursor: pointer;
+  }
+
+  /* MATCHING */
+  .match-container { display: flex; gap: 16px; }
+  .match-col { flex: 1; }
+  .match-col h4 {
+    font-family: 'Orbitron', sans-serif; font-size: 0.6em;
+    color: var(--text-dim); letter-spacing: 0.2em; margin-bottom: 10px;
+  }
+  .match-item {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 3px; padding: 10px 12px; margin-bottom: 8px;
+    cursor: pointer; font-size: 0.9em; transition: all 0.2s;
+  }
+  .match-item:hover { border-color: var(--blue); }
+  .match-item.selected { border-color: var(--gold); background: rgba(255,232,26,0.08); }
+  .match-item.matched { border-color: var(--green); color: var(--green); cursor: default; }
+  .match-item.wrong { border-color: var(--red); color: var(--red); }
+
+  /* COMPLETE */
+  .task-complete {
+    display: none; text-align: center; padding: 40px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .task-complete.show { display: block; animation: fadeIn 0.5s ease; }
+  .complete-icon { font-size: 4em; margin-bottom: 16px; }
+  .complete-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2em; color: var(--gold); letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+  .complete-sub { color: var(--text-dim); margin-bottom: 24px; }
+  .complete-xp {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 2em; color: var(--blue);
+    margin-bottom: 24px;
+  }
+  .home-btn {
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: 'Orbitron', sans-serif;
+    font-size: 0.65em; padding: 12px 28px; cursor: pointer;
+    letter-spacing: 0.2em; transition: all 0.2s;
+  }
+  .home-btn:hover { background: var(--gold); color: #000; }
+
+  /* FINAL */
+  #screen-final {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh;
+    text-align: center; padding: 40px 20px;
+  }
+  .final-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2em; color: var(--gold);
+    letter-spacing: 0.2em; margin-bottom: 12px;
+    text-shadow: 0 0 40px var(--gold);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { text-shadow: 0 0 20px var(--gold); }
+    50% { text-shadow: 0 0 60px var(--gold), 0 0 100px rgba(255,232,26,0.5); }
+  }
+  .final-rank {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1em; color: var(--blue); margin-bottom: 24px;
+    letter-spacing: 0.15em;
+  }
+  .certificate {
+    background: var(--panel); border: 2px solid var(--gold);
+    border-radius: 4px; padding: 32px 40px; max-width: 540px;
+    margin: 0 auto 30px; position: relative;
+  }
+  .certificate::before, .certificate::after {
+    content: '⚡'; position: absolute; font-size: 1.5em;
+    color: var(--gold); opacity: 0.5;
+  }
+  .certificate::before { top: 12px; left: 16px; }
+  .certificate::after { bottom: 12px; right: 16px; }
+  .cert-title {
+    font-family: 'Orbitron', sans-serif; font-size: 0.65em;
+    color: var(--blue); letter-spacing: 0.3em; margin-bottom: 12px;
+  }
+  .cert-name {
+    font-family: 'Rajdhani', sans-serif; font-size: 1.4em;
+    color: white; margin-bottom: 8px;
+  }
+  .cert-text { font-size: 0.9em; color: var(--text-dim); line-height: 1.7; }
+  .cert-xp {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.8em; color: var(--gold); margin: 16px 0;
+  }
+  .restart-btn {
+    background: transparent; border: 1px solid var(--blue);
+    color: var(--blue); font-family: 'Orbitron', sans-serif;
+    font-size: 0.65em; padding: 12px 28px; cursor: pointer;
+    letter-spacing: 0.2em; transition: all 0.2s;
+  }
+  .restart-btn:hover { background: var(--blue); color: #000; }
+
+  /* NOTIFICATIONS */
+  #notif {
+    position: fixed; bottom: 24px; right: 24px; z-index: 300;
+  }
+  .notif-item {
+    background: var(--dark3); border: 1px solid var(--gold);
+    border-radius: 4px; padding: 12px 18px;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.8em;
+    color: var(--gold); margin-top: 8px;
+    animation: slideIn 0.3s ease, fadeOut 0.4s ease 2.3s forwards;
+  }
+  @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
+
+  /* LIGHTSABER DIVIDER */
+  .saber-divider {
+    height: 2px; margin: 20px 0;
+    background: linear-gradient(90deg, transparent, var(--blue), var(--gold), var(--blue), transparent);
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--blue-dim); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- INTRO CRAWL -->
+<div id="intro">
+  <p class="episode-label">Епізод I</p>
+  <div class="crawl-container">
+    <div class="crawl">
+      <h1>АКАДЕМІЯ ДЖЕДАЇВ</h1>
+      <p>Давно, в далекій-предалекій галактиці...</p>
+      <p>Сила пробудилась у новому учні. Майстер Йода та Орден Джедаїв запрошують тебе пройти навчання у Академії — єдиному місці, де знання перетворюються на мудрість.</p>
+      <p>Ти маєш здолати п'ять місій: впізнати персонажів, зброю, планети, корабельний флот та хронологію подій галактичної саги.</p>
+      <p>Нехай Сила буде з тобою, молодий Падаван!</p>
+    </div>
+  </div>
+  <button id="skip-intro" onclick="startApp()">▶ ПОЧАТИ НАВЧАННЯ</button>
+</div>
+
+<div id="notif"></div>
+
+<div id="app">
+  <!-- HUD -->
+  <div class="hud-top">
+    <div class="hud-title">★ АКАДЕМІЯ ДЖЕДАЇВ // ЗОРЯНІ ВІЙНИ</div>
+    <div class="hud-stats">
+      <div class="stat-item">
+        <span class="stat-val" id="hud-xp">0</span>
+        <span class="stat-label">ДОСВІД XP</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" id="hud-missions">0/5</span>
+        <span class="stat-label">МІСІЇ</span>
+      </div>
+      <div class="stat-item xp-bar-wrap">
+        <div class="xp-bar-track">
+          <div class="xp-bar-fill" id="xp-bar" style="width:0%"></div>
+        </div>
+        <span class="stat-label">0 / 500 XP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div id="screen-home-inner">
+      <div class="section-title">// ДИСПЕТЧЕРСЬКА АКАДЕМІЇ //</div>
+      <div class="mentor-card">
+        <div class="mentor-avatar">🧙</div>
+        <div>
+          <div class="mentor-name">МАЙСТЕР ЙОДА</div>
+          <div class="mentor-text" id="mentor-msg">Вітаю тебе, Падаване. Довгий шлях попереду — але почати треба. П'ять місій підготував я для тебе. Знання про персонажів, зброю, планети, флот і події галактики — засвоїти мусиш. Вибери першу місію і вирушай!</div>
+        </div>
+      </div>
+
+      <div class="section-title">// МІСІЇ НА НАВЧАННЯ //</div>
+      <div class="missions-grid">
+
+        <div class="mission-card" id="card-m1" onclick="goTask(1)">
+          <div class="mission-icon">⚔️</div>
+          <div class="mission-num">МІСІЯ 01</div>
+          <div class="mission-title">ПЕРСОНАЖІ ГАЛАКТИКИ</div>
+          <div class="mission-desc">Вікторина з перемovining. Впізнай головних героїв та лиходіїв — від Дарта Вейдера до Рей.</div>
+          <div class="mission-xp">+100 XP</div>
+        </div>
+
+        <div class="mission-card" id="card-m2" onclick="goTask(2)">
+          <div class="mission-icon">💡</div>
+          <div class="mission-num">МІСІЯ 02</div>
+          <div class="mission-title">ЗБРОЯ ДЖЕДАЇВ</div>
+          <div class="mission-desc">Зістав кожен тип світлового меча з його власником. Теорія Сили та кристали Кайбер.</div>
+          <div class="mission-xp">+100 XP</div>
+        </div>
+
+        <div class="mission-card" id="card-m3" onclick="goTask(3)">
+          <div class="mission-icon">🪐</div>
+          <div class="mission-num">МІСІЯ 03</div>
+          <div class="mission-title">ПЛАНЕТИ ТА СИСТЕМИ</div>
+          <div class="mission-desc">Визнач опис планети та відповідну систему зірок. Татуїн, Корусант, Хот та інші.</div>
+          <div class="mission-xp">+100 XP</div>
+        </div>
+
+        <div class="mission-card" id="card-m4" onclick="goTask(4)">
+          <div class="mission-icon">🚀</div>
+          <div class="mission-num">МІСІЯ 04</div>
+          <div class="mission-title">ФЛОТ ГАЛАКТИКИ</div>
+          <div class="mission-desc">Впізнай космічні кораблі та їхні характеристики. Від Тисячолітнього Сокола до Зірки Смерті.</div>
+          <div class="mission-xp">+100 XP</div>
+        </div>
+
+        <div class="mission-card" id="card-m5" onclick="goTask(5)" style="grid-column: 1/-1;">
+          <div class="mission-icon">📜</div>
+          <div class="mission-num">МІСІЯ 05</div>
+          <div class="mission-title">ХРОНОЛОГІЯ ПОДІЙ</div>
+          <div class="mission-desc">Розстав ключові події галактичної саги у правильному хронологічному порядку. Розпізнай епізод за описом.</div>
+          <div class="mission-xp">+100 XP</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 1: CHARACTERS QUIZ -->
+  <div id="screen-m1" class="screen">
+    <div class="task-screen">
+      <div class="task-header">
+        <button class="back-btn" onclick="goHome()">◄ ДИСПЕТЧЕРСЬКА</button>
+        <div class="task-title-block">
+          <div class="task-title">⚔️ ПЕРСОНАЖІ ГАЛАКТИКИ</div>
+          <div class="task-subtitle">МІСІЯ 01 // +100 XP</div>
+        </div>
+      </div>
+
+      <div class="theory-box">
+        <h3>📖 ДОВІДНИК: ПЕРСОНАЖІ</h3>
+        <p style="margin-bottom:12px; font-size:0.9em; color:var(--text-dim);">Натисни на персонажа, щоб дізнатися більше:</p>
+        <div class="theory-grid" id="char-theory-grid"></div>
+        <div class="theory-detail" id="char-theory-detail" style="display:none"></div>
+      </div>
+
+      <div class="saber-divider"></div>
+
+      <div class="practice-box">
+        <h3>🎮 ПРАКТИКА: ВІКТОРИНА</h3>
+        <div class="progress-bar">
+          <div class="progress-track"><div class="progress-fill" id="m1-prog" style="width:0%"></div></div>
+          <span class="progress-label" id="m1-prog-lbl">0 / 8</span>
+        </div>
+        <div id="m1-question"></div>
+        <button class="next-btn" id="m1-next" onclick="m1Next()">НАСТУПНЕ ПИТАННЯ ▶</button>
+      </div>
+
+      <div class="task-complete" id="m1-complete">
+        <div class="complete-icon">⚔️</div>
+        <div class="complete-title">МІСІЯ ВИКОНАНА!</div>
+        <div class="complete-sub">Персонажів галактики ти знаєш добре, Падаване.</div>
+        <div class="complete-xp">+100 XP</div>
+        <button class="home-btn" onclick="completeTask(1)">◄ ДО ДИСПЕТЧЕРСЬКОЇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 2: LIGHTSABERS MATCHING -->
+  <div id="screen-m2" class="screen">
+    <div class="task-screen">
+      <div class="task-header">
+        <button class="back-btn" onclick="goHome()">◄ ДИСПЕТЧЕРСЬКА</button>
+        <div class="task-title-block">
+          <div class="task-title">💡 ЗБРОЯ ДЖЕДАЇВ</div>
+          <div class="task-subtitle">МІСІЯ 02 // +100 XP</div>
+        </div>
+      </div>
+
+      <div class="theory-box">
+        <h3>📖 ТЕОРІЯ: СВІТЛОВІ МЕЧІ</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.88em; line-height:1.7;">
+          <div style="background:rgba(0,0,0,0.3); border-left:3px solid #4444FF; padding:10px;">
+            <strong style="color:#8888FF">🔵 Синій меч</strong><br>
+            Колір Охоронців — тих, хто захищає. Люк Скайвокер, Оби-Ван Кенобі, Анакін Скайвокер. Кристал Кайбер резонує із захисною Силою.
+          </div>
+          <div style="background:rgba(0,0,0,0.3); border-left:3px solid #22BB22; padding:10px;">
+            <strong style="color:#88FF88">🟢 Зелений меч</strong><br>
+            Колір Консулів — тих, хто шукає мудрості. Йода, Квай-Гон Джинн. Пов'язаний із глибоким зв'язком із Силою.
+          </div>
+          <div style="background:rgba(0,0,0,0.3); border-left:3px solid #CC0000; padding:10px;">
+            <strong style="color:#FF6666">🔴 Червоний меч</strong><br>
+            Колір Сітхів. Кристал «спотворений» темною стороною — процес «кровотоку». Дарт Вейдер, Дарт Мол, Палпатін.
+          </div>
+          <div style="background:rgba(0,0,0,0.3); border-left:3px solid #AA44CC; padding:10px;">
+            <strong style="color:#CC88FF">🟣 Фіолетовий меч</strong><br>
+            Унікальний для Мейса Вінду. Балансує між темною і світлою стороною — агресивна форма VII «Вааpad».
+          </div>
+          <div style="background:rgba(0,0,0,0.3); border-left:3px solid #DDDDDD; padding:10px; grid-column:1/-1;">
+            <strong style="color:#FFFFFF">⬜ Білий меч</strong><br>
+            Колір очищеного кристала — ані Джедай, ані Сітх. Асока Тано відродила два кристали Сітхів і вони стали білими.
+          </div>
+        </div>
+      </div>
+
+      <div class="saber-divider"></div>
+
+      <div class="practice-box">
+        <h3>🎮 ПРАКТИКА: ЗВ'ЯЖИ ВЛАСНИКА З МЕЧЕМ</h3>
+        <p style="font-size:0.85em; color:var(--text-dim); margin-bottom:14px;">Натисни на персонажа (ліворуч), потім на його меч (праворуч). Зістав усі пари!</p>
+        <div class="match-container" id="m2-match"></div>
+        <div class="feedback-box" id="m2-fb"></div>
+        <button class="next-btn" id="m2-done" onclick="completeTaskM2()" style="display:none">ЗАВДАННЯ ВИКОНАНО ✓</button>
+      </div>
+
+      <div class="task-complete" id="m2-complete">
+        <div class="complete-icon">💡</div>
+        <div class="complete-title">МІСІЯ ВИКОНАНА!</div>
+        <div class="complete-sub">Зброю Джедаїв освоєно. Кристали Кайбер відкрили тобі свої секрети.</div>
+        <div class="complete-xp">+100 XP</div>
+        <button class="home-btn" onclick="completeTask(2)">◄ ДО ДИСПЕТЧЕРСЬКОЇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 3: PLANETS QUIZ -->
+  <div id="screen-m3" class="screen">
+    <div class="task-screen">
+      <div class="task-header">
+        <button class="back-btn" onclick="goHome()">◄ ДИСПЕТЧЕРСЬКА</button>
+        <div class="task-title-block">
+          <div class="task-title">🪐 ПЛАНЕТИ ТА СИСТЕМИ</div>
+          <div class="task-subtitle">МІСІЯ 03 // +100 XP</div>
+        </div>
+      </div>
+
+      <div class="theory-box">
+        <h3>📖 ДОВІДНИК: ПЛАНЕТИ</h3>
+        <div class="theory-grid" id="planet-theory-grid"></div>
+        <div class="theory-detail" id="planet-theory-detail" style="display:none"></div>
+      </div>
+
+      <div class="saber-divider"></div>
+
+      <div class="practice-box">
+        <h3>🎮 ПРАКТИКА: ВПІЗНАЙ ПЛАНЕТУ</h3>
+        <div class="progress-bar">
+          <div class="progress-track"><div class="progress-fill" id="m3-prog" style="width:0%"></div></div>
+          <span class="progress-label" id="m3-prog-lbl">0 / 7</span>
+        </div>
+        <div id="m3-question"></div>
+        <button class="next-btn" id="m3-next" onclick="m3Next()">НАСТУПНЕ ПИТАННЯ ▶</button>
+      </div>
+
+      <div class="task-complete" id="m3-complete">
+        <div class="complete-icon">🪐</div>
+        <div class="complete-title">МІСІЯ ВИКОНАНА!</div>
+        <div class="complete-sub">Галактичну карту ти знаєш на відмінно, Падаване!</div>
+        <div class="complete-xp">+100 XP</div>
+        <button class="home-btn" onclick="completeTask(3)">◄ ДО ДИСПЕТЧЕРСЬКОЇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 4: SHIPS QUIZ -->
+  <div id="screen-m4" class="screen">
+    <div class="task-screen">
+      <div class="task-header">
+        <button class="back-btn" onclick="goHome()">◄ ДИСПЕТЧЕРСЬКА</button>
+        <div class="task-title-block">
+          <div class="task-title">🚀 ФЛОТ ГАЛАКТИКИ</div>
+          <div class="task-subtitle">МІСІЯ 04 // +100 XP</div>
+        </div>
+      </div>
+
+      <div class="theory-box">
+        <h3>📖 ДОВІДНИК: КОРАБЛІ</h3>
+        <div class="theory-grid" id="ship-theory-grid"></div>
+        <div class="theory-detail" id="ship-theory-detail" style="display:none"></div>
+      </div>
+
+      <div class="saber-divider"></div>
+
+      <div class="practice-box">
+        <h3>🎮 ПРАКТИКА: ВІКТОРИНА З ФЛОТУ</h3>
+        <div class="progress-bar">
+          <div class="progress-track"><div class="progress-fill" id="m4-prog" style="width:0%"></div></div>
+          <span class="progress-label" id="m4-prog-lbl">0 / 7</span>
+        </div>
+        <div id="m4-question"></div>
+        <button class="next-btn" id="m4-next" onclick="m4Next()">НАСТУПНЕ ПИТАННЯ ▶</button>
+      </div>
+
+      <div class="task-complete" id="m4-complete">
+        <div class="complete-icon">🚀</div>
+        <div class="complete-title">МІСІЯ ВИКОНАНА!</div>
+        <div class="complete-sub">Флот галактики знаєш краще за будь-якого адмірала!</div>
+        <div class="complete-xp">+100 XP</div>
+        <button class="home-btn" onclick="completeTask(4)">◄ ДО ДИСПЕТЧЕРСЬКОЇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 5: TIMELINE DRAG -->
+  <div id="screen-m5" class="screen">
+    <div class="task-screen">
+      <div class="task-header">
+        <button class="back-btn" onclick="goHome()">◄ ДИСПЕТЧЕРСЬКА</button>
+        <div class="task-title-block">
+          <div class="task-title">📜 ХРОНОЛОГІЯ ПОДІЙ</div>
+          <div class="task-subtitle">МІСІЯ 05 // +100 XP</div>
+        </div>
+      </div>
+
+      <div class="theory-box">
+        <h3>📖 ТЕОРІЯ: ХРОНОЛОГІЯ САГИ</h3>
+        <p style="font-size:0.88em; line-height:1.7; margin-bottom:12px;">Сага Зоряних Воєн охоплює <strong style="color:var(--gold)">9 епізодів</strong> і декілька спін-офів, що відбуваються протягом тисячоліть. Ключова точка відліку — <strong style="color:var(--blue)">BBY/ABY</strong> (Before/After the Battle of Yavin).</p>
+        <div style="display:grid; gap:8px; font-size:0.85em;">
+          <div style="background:rgba(0,0,0,0.3); padding:10px; border-left:3px solid var(--gold);">
+            <strong style="color:var(--gold)">Еп. I–III (Приквели, 32–19 BBY):</strong> Падіння Республіки, народження Вейдера, порятунок Леї та Люка.
+          </div>
+          <div style="background:rgba(0,0,0,0.3); padding:10px; border-left:3px solid var(--blue);">
+            <strong style="color:var(--blue)">Еп. IV–VI (Оригінальна трилогія, 0–4 ABY):</strong> Повстання проти Імперії, знищення Зірки Смерті, перемога Альянсу.
+          </div>
+          <div style="background:rgba(0,0,0,0.3); padding:10px; border-left:3px solid var(--text-dim);">
+            <strong style="color:var(--text)">Еп. VII–IX (Сиквели, 34 ABY):</strong> Відродження темряви, пробудження Рей, остаточна перемога над Ситхами.
+          </div>
+        </div>
+      </div>
+
+      <div class="saber-divider"></div>
+
+      <div class="practice-box">
+        <h3>🎮 ПРАКТИКА: РОЗСТАВ У ХРОНОЛОГІЧНОМУ ПОРЯДКУ</h3>
+        <p style="font-size:0.85em; color:var(--text-dim); margin-bottom:14px;">Перетягни картки подій у правильний хронологічний порядок (від найстарішого до найновішого):</p>
+        <div id="m5-drag-container"></div>
+        <div class="feedback-box" id="m5-fb"></div>
+        <button class="next-btn" id="m5-check" onclick="checkTimeline()" style="display:inline-block; margin-top:12px;">ПЕРЕВІРИТИ ▶</button>
+      </div>
+
+      <div class="task-complete" id="m5-complete">
+        <div class="complete-icon">📜</div>
+        <div class="complete-title">МІСІЯ ВИКОНАНА!</div>
+        <div class="complete-sub">Хронологію галактичної саги засвоєно. Навчання завершено!</div>
+        <div class="complete-xp">+100 XP</div>
+        <button class="home-btn" onclick="completeTask(5)">◄ ДО ДИСПЕТЧЕРСЬКОЇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL SCREEN -->
+  <div id="screen-final" class="screen">
+    <div class="final-title">🏆 НАВЧАННЯ ЗАВЕРШЕНО!</div>
+    <div class="final-rank" id="final-rank">РІВЕНЬ: ЛИЦАР ДЖЕДАЙ</div>
+    <div class="certificate">
+      <div class="cert-title">// СЕРТИФІКАТ АКАДЕМІЇ ДЖЕДАЇВ //</div>
+      <div class="cert-name" id="cert-name">ПАДАВАН</div>
+      <div class="cert-text">
+        успішно пройшов навчання в<br>
+        <strong style="color:var(--gold)">Академії Джедаїв</strong><br>
+        та засвоїв знання про всесвіт<br>
+        <em>Зоряних Воєн</em>
+      </div>
+      <div class="cert-xp" id="cert-xp">500 XP</div>
+      <div style="font-size:0.8em; color:var(--text-dim);">Нехай Сила буде з тобою ✔</div>
+    </div>
+    <button class="restart-btn" onclick="restartAll()">↺ ПОЧАТИ ЗНОВУ</button>
+  </div>
+
+</div>
+
+<script>
+// =============== STARS ===============
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+const stars = [];
+for(let i = 0; i < 220; i++) {
+  stars.push({
+    x: Math.random(), y: Math.random(),
+    r: Math.random() * 1.5 + 0.3,
+    o: Math.random() * 0.8 + 0.2,
+    d: Math.random() * 3000 + 1500,
+    t: Math.random() * 3000
+  });
+}
+let animT = 0;
+function drawStars(ts) {
+  animT = ts;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const flicker = 0.5 + 0.5 * Math.sin((ts + s.t) / s.d * 2 * Math.PI);
+    ctx.globalAlpha = s.o * (0.4 + 0.6 * flicker);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+// =============== STATE ===============
+let xp = 0;
+let completedMissions = new Set();
+const TOTAL_XP = 500;
+
+function addXP(amount) {
+  xp += amount;
+  document.getElementById('hud-xp').textContent = xp;
+  document.getElementById('xp-bar').style.width = Math.min(100, xp / TOTAL_XP * 100) + '%';
+  showNotif(`+${amount} XP ОТРИМАНО!`);
+}
+function updateMissionCount() {
+  document.getElementById('hud-missions').textContent = completedMissions.size + '/5';
+}
+function showNotif(msg) {
+  const div = document.createElement('div');
+  div.className = 'notif-item';
+  div.textContent = msg;
+  document.getElementById('notif').appendChild(div);
+  setTimeout(() => div.remove(), 2800);
+}
+
+// =============== NAVIGATION ===============
+function startApp() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initAll();
+}
+// Auto start after crawl
+setTimeout(() => {
+  if(document.getElementById('intro').style.display !== 'none') startApp();
+}, 15000);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function goHome() { showScreen('home'); }
+function goTask(n) {
+  showScreen('m' + n);
+  if(n === 1) initM1();
+  if(n === 2) initM2();
+  if(n === 3) initM3();
+  if(n === 4) initM4();
+  if(n === 5) initM5();
+}
+function completeTask(n) {
+  if(!completedMissions.has(n)) {
+    completedMissions.add(n);
+    addXP(100);
+    updateMissionCount();
+    document.getElementById('card-m' + n).classList.add('done');
+  }
+  showScreen('home');
+  updateMentorMsg();
+  if(completedMissions.size === 5) {
+    setTimeout(() => showScreen('final'), 800);
+    updateFinal();
+  }
+}
+function updateMentorMsg() {
+  const msgs = [
+    'Вибери першу місію і вирушай!',
+    'Гарний початок! Продовжуй, ще 4 місії попереду.',
+    'Половину шляху пройдено. Мудрість Джедая зростає.',
+    'Майже там! Одна місія залишилась.',
+    'Одна фінальна місія — і ти Лицар Джедай!',
+    'Ти успішно пройшов усі місії! Академія пишається тобою.'
+  ];
+  document.getElementById('mentor-msg').textContent = msgs[completedMissions.size] || msgs[5];
+}
+function restartAll() {
+  xp = 0; completedMissions.clear();
+  document.getElementById('hud-xp').textContent = 0;
+  document.getElementById('xp-bar').style.width = '0%';
+  document.getElementById('hud-missions').textContent = '0/5';
+  for(let i=1;i<=5;i++) document.getElementById('card-m'+i).classList.remove('done');
+  updateMentorMsg();
+  showScreen('home');
+}
+function updateFinal() {
+  const ranks = ['Учень','Падаван','Падаван','Падаван','Лицар Джедай','МАЙСТЕР ДЖЕДАЙ'];
+  document.getElementById('final-rank').textContent = 'РІВЕНЬ: ' + ranks[completedMissions.size];
+  document.getElementById('cert-xp').textContent = xp + ' XP';
+}
+
+// =============== DATA ===============
+const CHARACTERS = [
+  { name:'Дарт Вейдер', icon:'🖤', side:'Темна сторона', info:'Колишній Анакін Скайвокер. Наймогутніший Сітх Галактичної Імперії. Батько Люка та Леї. Носить чорний скафандр через тяжкі опіки. Кинув темну сторону, рятуючи сина.' },
+  { name:'Люк Скайвокер', icon:'⚔️', side:'Світла сторона', info:'Джедай, син Анакіна. Знищив Зірку Смерті, підняв повстання. Навчався у Йоди на Дагобі. Врятував батька від темної сторони.' },
+  { name:'Йода', icon:'🧙', side:'Світла сторона', info:'Великий Майстер Джедаїв, 900 років. Навчав поколіннями. Зріст 66 см, але один із найпотужніших у Силі. Живе у вигнанні на Дагобі.' },
+  { name:'Принцеса Лея', icon:'👑', side:'Світла сторона', info:'Сенатор Альянсу, лідерка повстанців. Донька Анакіна та Падме. Сестра Люка. Прихована Джедай у пізніх роках. Зберегла плани Зірки Смерті.' },
+  { name:'Оби-Ван Кенобі', icon:'🧔', side:'Світла сторона', info:'Учень Квай-Гона, вчитель Анакіна. Переміг Дарта Мола, Генерала Грівуса. Пожертвував собою проти Вейдера, ставши єдиним із Силою.' },
+  { name:'Палпатін', icon:'⚡', side:'Темна сторона', info:'Дарт Сідіус. Прихований Верховний канцлер, потім Імператор. Найпотужніший Сітх. Маніпулював Анакіном для переходу на темну сторону.' },
+  { name:'Хан Соло', icon:'🔫', side:'Нейтральна', info:'Контрабандист, капітан Тисячолітнього Сокола. Пілот і найкращий друг Чубакки. Врешті-решт став героєм Повстання заради кохання до Леї.' },
+  { name:'Рей', icon:'🌟', side:'Світла сторона', info:'Потужна Джедай нового покоління. Онука Палпатіна. Навчалась у Люка. Врятувала галактику від Ситхів і взяла ім\'я Скайвокер.' },
+];
+
+const PLANETS = [
+  { name:'Татуїн', icon:'🌵', system:'Система Арказ', info:'Пустельна планета з двома сонцями. Батьківщина Анакіна і Люка Скайвокерів. Тут живе Хатт-клан. Населена Тускенськими розбійниками та Джавами.' },
+  { name:'Корусант', icon:'🏙️', system:'Система Корусант', info:'Столиця Республіки та Галактичної Імперії. Вся поверхня вкрита містами — одна гігантська мегаполіс-планета. Тут знаходиться Храм Джедаїв.' },
+  { name:'Хот', icon:'❄️', system:'Система Хот', info:'Крижана планета. База ехо-станції Повстанців. Тут Люк зустрів духа Оби-Вана. Населена тварами Вампою. Звідси Хан врятував Люка.' },
+  { name:'Ендор', icon:'🌲', system:'Система Ендор', info:'Лісяна місяць. Будинок племені Евоків. Тут відбулась фінальна битва з Другою Зіркою Смерті. Евоки допомогли Повстанцям перемогти.' },
+  { name:'Набу', icon:'🌊', system:'Система Набу', info:'Прекрасна планета з водними луками і підводними містами. Батьківщина Падме Амідали та Джар-Джар Бінкса. Юний Анакін визволив її від Торгової Федерації.' },
+  { name:'Дагоба', icon:'🌿', system:'Система Дагоба', info:'Болотяна, туманна планета. Притулок Майстра Йоди у вигнанні. Тут Люк проходив навчання у Сілі. Атмосфера темної сторони Сили.' },
+  { name:'Мустафар', icon:'🌋', system:'Система Мустафар', info:'Вулканічна планета лави. Місце фінальної дуелі Оби-Вана та Анакіна. Тут народився Дарт Вейдер. Пізніше — замок Вейдера.' },
+];
+
+const SHIPS = [
+  { name:'Тисячолітній Сокіл', icon:'🦅', faction:'Повстанці', info:'YT-1300f вантажний корабель Хана Соло та Чубакки. Зробив стрибок Кессель за 12 парсеків. Здатний до надсвітлової швидкості. Роль в руйнуванні обох Зірок Смерті.' },
+  { name:'Зірка Смерті', icon:'💀', faction:'Галактична Імперія', info:'Бойова космічна станція розміром з місяць. Суперлазер здатний знищити планету. Перша знищена Люком, друга — при Ендорі. Проект "Ерхенг".' },
+  { name:'Зоряний Есмінець', icon:'▲', faction:'Галактична Імперія', info:'Зоряний Есмінець класу «Венератор» — флагман Імперії. 1,6 км завдовжки. Трикутний силует. Перевозить 9700 штурмовиків.' },
+  { name:'X-Wing', icon:'✈️', faction:'Повстанці', info:'T-65B X-Wing — основний бойовий винищувач Альянсу. Чотири лазерні гармати, протонні торпеди. Люк знищив Зірку Смерті саме на X-Wing.' },
+  { name:'TIE Fighter', icon:'🔷', faction:'Галактична Імперія', info:'Twin Ion Engine Fighter — стандартний винищувач Імперії. Характерний звук двигунів. Без щитів і гіпердвигуна. Дешевий та масовий.' },
+  { name:'Раб I', icon:'🛸', faction:'Мандалоріанці', info:'Корабель Боби і Джанго Фетт. Особливий трикутний силует. Обладнаний карбонітною заморозкою. У ньому перевозили замороженого Хана Соло.' },
+  { name:'Зоряний Крейсер', icon:'🔵', faction:'Республіка', info:'Крейсер класу «Аккламатор» — корабель клонів Республіки. Перевозить 16 000 клонів. Використовувався в Клонових Війнах проти Сепаратистів.' },
+];
+
+// QUIZ DATA M1
+const M1_QUESTIONS = [
+  { q:'Хто є батьком Люка Скайвокера?', a:['Дарт Вейдер','Хан Соло','Оби-Ван Кенобі','Палпатін'], correct:0, explain:'Анакін Скайвокер, який пізніше став Дартом Вейдером — рідний батько Люка, що відкривається у Епізоді V.' },
+  { q:'На якій планеті Йода навчав Люка Силі?', a:['Татуїн','Дагоба','Ендор','Набу'], correct:1, explain:'Майстер Йода жив у вигнанні на болотяній планеті Дагоба, де й навчав Люка Скайвокера.' },
+  { q:'Яку прізвисько має корабель Хана Соло?', a:['Срібний Орел','Тисячолітній Сокіл','Зоряний Сокіл','Фалькон Прайм'], correct:1, explain:'Millennium Falcon (Тисячолітній Сокіл) — легендарний вантажний корабель класу YT-1300.' },
+  { q:'Хто вимовив фразу: «Я твій батько»?', a:['Оби-Ван Кенобі','Йода','Дарт Вейдер','Палпатін'], correct:2, explain:'Дарт Вейдер сказав це Люку під час дуелі на хмарному місті Беспін (Еп. V).' },
+  { q:'Якого кольору меч у Йоди?', a:['Синій','Червоний','Зелений','Фіолетовий'], correct:2, explain:'Йода використовує зелений світловий меч — колір Консулів, тих, хто шукає мудрості у Силі.' },
+  { q:'Ким є Рей за родинними зв\'язками?', a:['Онука Йоди','Дочка Дарта Вейдера','Онука Палпатіна','Племінниця Оби-Вана'], correct:2, explain:'Рей — онука Дарта Сідіуса (Палпатіна), що розкривається у Епізоді IX.' },
+  { q:'Де відбулась фінальна дуель між Оби-Ваном та Анакіном (Еп. III)?', a:['Татуїн','Мустафар','Корусант','Набу'], correct:1, explain:'Вулканічний Мустафар — місце трагічної битви, після якої Анакін став Дартом Вейдером.' },
+  { q:'Хто вбив Хана Соло?', a:['Кайло Рен','Дарт Вейдер','Снок','Пазма'], correct:0, explain:'Кайло Рен (Бен Соло) — рідний син Хана та Леї — вбив батька у Епізоді VII.' },
+];
+
+// QUIZ DATA M3
+const M3_QUESTIONS = [
+  { q:'Яка планета вся вкрита містом-мегаполісом і є столицею Республіки?', a:['Татуїн','Корусант','Хот','Набу'], correct:1, explain:'Корусант — планета-місто, столиця Республіки та Галактичної Імперії. Тут знаходиться Храм Джедаїв.' },
+  { q:'На якій крижаній планеті знаходилась Еко-Станція Повстанців?', a:['Дагоба','Ендор','Хот','Татуїн'], correct:2, explain:'Хот — крижана планета у Зовнішніх Кільцях, де знаходилась Еко-База Повстанців (Еп. V).' },
+  { q:'Де народився і виріс Анакін Скайвокер?', a:['Набу','Корусант','Татуїн','Мустафар'], correct:2, explain:'Татуїн — пустельна планета з двома сонцями. Тут Анакін був рабом до зустрічі з Квай-Гоном Джинном.' },
+  { q:'Яка планета є батьківщиною Падме Амідали?', a:['Набу','Корусант','Алдераан','Хот'], correct:0, explain:'Набу — прекрасна планета-королівство. Батьківщина Падме та Джар-Джара Бінкса.' },
+  { q:'На якій вулканічній планеті Анакін перетворився на Дарта Вейдера?', a:['Корусант','Дагоба','Мустафар','Набу'], correct:2, explain:'Мустафар — планета вулканів і лави. Тут Оби-Ван переміг Анакіна, і той отримав тяжкі опіки.' },
+  { q:'На якому лісяному місяці відбулась битва за знищення 2-ї Зірки Смерті?', a:['Ендор','Татуїн','Набу','Хот'], correct:0, explain:'Місяць Ендор — лісовий супутник. Евоки допомогли Повстанцям знищити щит Зірки Смерті.' },
+  { q:'Де Йода жив у вигнанні після Ордену 66?', a:['Татуїн','Дагоба','Ендор','Набу'], correct:1, explain:'Дагоба — темна болотяна планета. Тут Йода ховався від Імперії протягом 20+ років.' },
+];
+
+// QUIZ DATA M4
+const M4_QUESTIONS = [
+  { q:'Який корабель зробив стрибок Кессель за 12 парсеків?', a:['X-Wing','Тисячолітній Сокіл','Зоряний Есмінець','Раб I'], correct:1, explain:'Тисячолітній Сокіл Хана Соло — легендарний YT-1300, який встановив рекорд трасою Кессель.' },
+  { q:'Яке призначення Зірки Смерті?', a:['Авіаносець клонів','Тюремна станція','Бойова станція зі суперлазером','Мобільна фортеця-фабрика'], correct:2, explain:'Зірка Смерті — бойова космічна станція з суперлазером, здатним знищувати цілі планети.' },
+  { q:'Якому флоту належить X-Wing?', a:['Галактичній Імперії','Альянсу Повстанців','Торговій Федерації','Мандалоріанцям'], correct:1, explain:'T-65B X-Wing — основний винищувач Альянсу Повстанців. Саме на ньому Люк знищив Зірку Смерті.' },
+  { q:'Яка особливість TIE Fighter?', a:['Найшвидший у галактиці','Без щитів і гіпердвигуна','Має клоакувальний пристрій','Може діяти під водою'], correct:1, explain:'TIE Fighter — дешевий масовий винищувач Імперії. Без щитів і гіперпростору — тому потребує авіаносця.' },
+  { q:'Хто є власником корабля «Раб I»?', a:['Хан Соло','Боба Фетт','Дарт Вейдер','Лендо Калрісіан'], correct:1, explain:'Раб I — унікальний корабель династії Феттів. Перейшов від Джанго до Боби Фетта.' },
+  { q:'Яка форма у Зоряного Есмінця класу «Виктор»?', a:['Кругла','Сферична','Трикутна','Циліндрична'], correct:2, explain:'Зоряний Есмінець має характерний трикутний силует (1,6 км). Один із символів Галактичної Імперії.' },
+  { q:'Скільки лазерних гармат має X-Wing?', a:['Дві','Три','Чотири','Шість'], correct:2, explain:'T-65B X-Wing оснащений чотирма лазерними гарматами класу «Тайп-IV» та протонними торпедами.' },
+];
+
+// MATCHING DATA M2
+const M2_PAIRS = [
+  { char:'Люк Скайвокер', saber:'🔵 Синій меч', charIcon:'⚔️', correct:'saber0' },
+  { char:'Йода', saber:'🟢 Зелений меч', charIcon:'🧙', correct:'saber1' },
+  { char:'Дарт Вейдер', saber:'🔴 Червоний меч', charIcon:'🖤', correct:'saber2' },
+  { char:'Мейс Вінду', saber:'🟣 Фіолетовий меч', charIcon:'👊', correct:'saber3' },
+  { char:'Асока Тано', saber:'⬜ Білий меч', charIcon:'🌀', correct:'saber4' },
+];
+
+// TIMELINE DATA M5
+const TIMELINE_EVENTS = [
+  { id:'t1', text:'Битва за Набу — Квай-Гон знаходить Анакіна', year:'32 BBY', order:1 },
+  { id:'t2', text:'Битва на Геоносіс — початок Клонових Воєн', year:'22 BBY', order:2 },
+  { id:'t3', text:'Орден 66 — знищення Джедаїв, народження Дарта Вейдера', year:'19 BBY', order:3 },
+  { id:'t4', text:'Битва при Явині — знищення Зірки Смерті', year:'0 BBY', order:4 },
+  { id:'t5', text:'Битва при Хоті — відступ Повстанців', year:'3 ABY', order:5 },
+  { id:'t6', text:'Битва при Ендорі — загибель Палпатіна та Вейдера', year:'4 ABY', order:6 },
+  { id:'t7', text:'Битва при Крайт — перемога над Першим Орденом', year:'34 ABY', order:7 },
+];
+
+// =============== INIT ALL ===============
+function initAll() {
+  buildCharTheory();
+  buildPlanetTheory();
+  buildShipTheory();
+}
+
+// =============== MISSION 1 ===============
+let m1q = 0, m1score = 0, m1answered = false;
+const M1_SHUFFLED = [];
+
+function buildCharTheory() {
+  const grid = document.getElementById('char-theory-grid');
+  grid.innerHTML = '';
+  CHARACTERS.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'theory-item';
+    div.innerHTML = `<div class="theory-item-icon">${c.icon}</div><div class="theory-item-name">${c.name}</div><div class="theory-item-sub">${c.side}</div>`;
+    div.onclick = () => {
+      document.querySelectorAll('#char-theory-grid .theory-item').forEach(x => x.classList.remove('active'));
+      div.classList.add('active');
+      const d = document.getElementById('char-theory-detail');
+      d.style.display = 'block';
+      d.innerHTML = `<strong style="color:var(--gold)">${c.icon} ${c.name}</strong><br>${c.info}`;
+    };
+    grid.appendChild(div);
+  });
+}
+
+function initM1() {
+  m1q = 0; m1score = 0; m1answered = false;
+  M1_SHUFFLED.length = 0;
+  const shuffled = [...M1_QUESTIONS].sort(() => Math.random() - 0.5);
+  M1_SHUFFLED.push(...shuffled);
+  document.getElementById('m1-complete').classList.remove('show');
+  document.getElementById('m1-next').classList.remove('show');
+  renderM1Question();
+}
+
+function renderM1Question() {
+  const qObj = M1_SHUFFLED[m1q];
+  m1answered = false;
+  document.getElementById('m1-next').classList.remove('show');
+  const total = M1_SHUFFLED.length;
+  document.getElementById('m1-prog').style.width = (m1q / total * 100) + '%';
+  document.getElementById('m1-prog-lbl').textContent = m1q + ' / ' + total;
+
+  const html = `
+    <div class="question-box">
+      <div class="question-hint">Питання ${m1q + 1} з ${total}</div>
+      <div class="question-text">${qObj.q}</div>
+      <div class="answers-grid">
+        ${qObj.a.map((ans, i) => `<button class="answer-btn" onclick="answerM1(${i})">${ans}</button>`).join('')}
+      </div>
+      <div class="feedback-box" id="m1-fb"></div>
+    </div>
+  `;
+  document.getElementById('m1-question').innerHTML = html;
+}
+
+function answerM1(idx) {
+  if(m1answered) return;
+  m1answered = true;
+  const qObj = M1_SHUFFLED[m1q];
+  const btns = document.querySelectorAll('#m1-question .answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[qObj.correct].classList.add('correct');
+  const fb = document.getElementById('m1-fb');
+  if(idx === qObj.correct) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box show ok';
+    fb.innerHTML = '✓ Правильно! ' + qObj.explain;
+    m1score++;
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box show fail';
+    fb.innerHTML = '✗ Неправильно. ' + qObj.explain;
+  }
+  document.getElementById('m1-next').classList.add('show');
+}
+
+function m1Next() {
+  m1q++;
+  if(m1q >= M1_SHUFFLED.length) {
+    document.getElementById('m1-question').innerHTML = '';
+    document.getElementById('m1-next').classList.remove('show');
+    document.getElementById('m1-prog').style.width = '100%';
+    document.getElementById('m1-prog-lbl').textContent = M1_SHUFFLED.length + ' / ' + M1_SHUFFLED.length;
+    document.getElementById('m1-complete').classList.add('show');
+  } else {
+    renderM1Question();
+  }
+}
+
+// =============== MISSION 2 ===============
+let m2selected = null, m2matchedPairs = 0;
+
+function initM2() {
+  m2selected = null; m2matchedPairs = 0;
+  document.getElementById('m2-complete').classList.remove('show');
+  document.getElementById('m2-done').style.display = 'none';
+  document.getElementById('m2-fb').className = 'feedback-box';
+
+  const shuffledChars = [...M2_PAIRS].sort(() => Math.random() - 0.5);
+  const shuffledSabers = [...M2_PAIRS].sort(() => Math.random() - 0.5);
+
+  const container = document.getElementById('m2-match');
+  container.innerHTML = `
+    <div class="match-col">
+      <h4>ПЕРСОНАЖІ</h4>
+      ${shuffledChars.map((p,i) => `
+        <div class="match-item" id="char-${i}" data-id="${M2_PAIRS.indexOf(p)}" onclick="selectChar(this)">
+          ${p.charIcon} ${p.char}
+        </div>
+      `).join('')}
+    </div>
+    <div class="match-col">
+      <h4>МЕЧІ</h4>
+      ${shuffledSabers.map((p,i) => `
+        <div class="match-item" id="saber-${i}" data-id="${M2_PAIRS.indexOf(p)}" onclick="selectSaber(this)">
+          ${p.saber}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectChar(el) {
+  if(el.classList.contains('matched')) return;
+  document.querySelectorAll('#m2-match .match-item[id^="char"]').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  m2selected = { type:'char', el, id: parseInt(el.dataset.id) };
+  checkM2Match();
+}
+
+function selectSaber(el) {
+  if(el.classList.contains('matched')) return;
+  document.querySelectorAll('#m2-match .match-item[id^="saber"]').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  if(m2selected && m2selected.type === 'char') {
+    const charEl = m2selected.el;
+    const charId = m2selected.id;
+    const saberId = parseInt(el.dataset.id);
+    if(charId === saberId) {
+      charEl.classList.remove('selected'); charEl.classList.add('matched');
+      el.classList.remove('selected'); el.classList.add('matched');
+      m2matchedPairs++;
+      document.getElementById('m2-fb').className = 'feedback-box show ok';
+      document.getElementById('m2-fb').textContent = '✓ Правильно! ' + M2_PAIRS[charId].char + ' → ' + M2_PAIRS[charId].saber;
+      m2selected = null;
+      if(m2matchedPairs === M2_PAIRS.length) {
+        document.getElementById('m2-done').style.display = 'inline-block';
+      }
+    } else {
+      charEl.classList.add('wrong'); el.classList.add('wrong');
+      document.getElementById('m2-fb').className = 'feedback-box show fail';
+      document.getElementById('m2-fb').textContent = '✗ Неправильне поєднання. Спробуй ще!';
+      setTimeout(() => {
+        charEl.classList.remove('wrong','selected');
+        el.classList.remove('wrong','selected');
+      }, 900);
+      m2selected = null;
+    }
+  } else {
+    m2selected = { type:'saber', el, id: parseInt(el.dataset.id) };
+  }
+}
+
+function checkM2Match() {}
+
+function completeTaskM2() {
+  document.getElementById('m2-complete').classList.add('show');
+}
+
+// =============== MISSION 3 ===============
+let m3q = 0, m3answered = false;
+const M3_SHUFFLED = [];
+
+function buildPlanetTheory() {
+  const grid = document.getElementById('planet-theory-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  PLANETS.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'theory-item';
+    div.innerHTML = `<div class="theory-item-icon">${p.icon}</div><div class="theory-item-name">${p.name}</div><div class="theory-item-sub">${p.system}</div>`;
+    div.onclick = () => {
+      document.querySelectorAll('#planet-theory-grid .theory-item').forEach(x => x.classList.remove('active'));
+      div.classList.add('active');
+      const d = document.getElementById('planet-theory-detail');
+      d.style.display = 'block';
+      d.innerHTML = `<strong style="color:var(--gold)">${p.icon} ${p.name}</strong> — ${p.system}<br>${p.info}`;
+    };
+    grid.appendChild(div);
+  });
+}
+
+function initM3() {
+  m3q = 0; m3answered = false;
+  M3_SHUFFLED.length = 0;
+  M3_SHUFFLED.push(...[...M3_QUESTIONS].sort(() => Math.random() - 0.5));
+  document.getElementById('m3-complete').classList.remove('show');
+  document.getElementById('m3-next').classList.remove('show');
+  renderM3Question();
+}
+
+function renderM3Question() {
+  const qObj = M3_SHUFFLED[m3q];
+  m3answered = false;
+  document.getElementById('m3-next').classList.remove('show');
+  const total = M3_SHUFFLED.length;
+  document.getElementById('m3-prog').style.width = (m3q / total * 100) + '%';
+  document.getElementById('m3-prog-lbl').textContent = m3q + ' / ' + total;
+  document.getElementById('m3-question').innerHTML = `
+    <div class="question-box">
+      <div class="question-hint">Питання ${m3q + 1} з ${total}</div>
+      <div class="question-text">${qObj.q}</div>
+      <div class="answers-grid">
+        ${qObj.a.map((ans, i) => `<button class="answer-btn" onclick="answerM3(${i})">${ans}</button>`).join('')}
+      </div>
+      <div class="feedback-box" id="m3-fb"></div>
+    </div>
+  `;
+}
+
+function answerM3(idx) {
+  if(m3answered) return;
+  m3answered = true;
+  const qObj = M3_SHUFFLED[m3q];
+  const btns = document.querySelectorAll('#m3-question .answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[qObj.correct].classList.add('correct');
+  const fb = document.getElementById('m3-fb');
+  if(idx === qObj.correct) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box show ok';
+    fb.innerHTML = '✓ Правильно! ' + qObj.explain;
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box show fail';
+    fb.innerHTML = '✗ Неправильно. ' + qObj.explain;
+  }
+  document.getElementById('m3-next').classList.add('show');
+}
+
+function m3Next() {
+  m3q++;
+  if(m3q >= M3_SHUFFLED.length) {
+    document.getElementById('m3-question').innerHTML = '';
+    document.getElementById('m3-next').classList.remove('show');
+    document.getElementById('m3-prog').style.width = '100%';
+    document.getElementById('m3-prog-lbl').textContent = M3_SHUFFLED.length + ' / ' + M3_SHUFFLED.length;
+    document.getElementById('m3-complete').classList.add('show');
+  } else {
+    renderM3Question();
+  }
+}
+
+// =============== MISSION 4 ===============
+let m4q = 0, m4answered = false;
+const M4_SHUFFLED = [];
+
+function buildShipTheory() {
+  const grid = document.getElementById('ship-theory-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  SHIPS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'theory-item';
+    div.innerHTML = `<div class="theory-item-icon">${s.icon}</div><div class="theory-item-name" style="font-size:0.55em">${s.name}</div><div class="theory-item-sub">${s.faction}</div>`;
+    div.onclick = () => {
+      document.querySelectorAll('#ship-theory-grid .theory-item').forEach(x => x.classList.remove('active'));
+      div.classList.add('active');
+      const d = document.getElementById('ship-theory-detail');
+      d.style.display = 'block';
+      d.innerHTML = `<strong style="color:var(--gold)">${s.icon} ${s.name}</strong> — ${s.faction}<br>${s.info}`;
+    };
+    grid.appendChild(div);
+  });
+}
+
+function initM4() {
+  m4q = 0; m4answered = false;
+  M4_SHUFFLED.length = 0;
+  M4_SHUFFLED.push(...[...M4_QUESTIONS].sort(() => Math.random() - 0.5));
+  document.getElementById('m4-complete').classList.remove('show');
+  document.getElementById('m4-next').classList.remove('show');
+  renderM4Question();
+}
+
+function renderM4Question() {
+  const qObj = M4_SHUFFLED[m4q];
+  m4answered = false;
+  document.getElementById('m4-next').classList.remove('show');
+  const total = M4_SHUFFLED.length;
+  document.getElementById('m4-prog').style.width = (m4q / total * 100) + '%';
+  document.getElementById('m4-prog-lbl').textContent = m4q + ' / ' + total;
+  document.getElementById('m4-question').innerHTML = `
+    <div class="question-box">
+      <div class="question-hint">Питання ${m4q + 1} з ${total}</div>
+      <div class="question-text">${qObj.q}</div>
+      <div class="answers-grid">
+        ${qObj.a.map((ans, i) => `<button class="answer-btn" onclick="answerM4(${i})">${ans}</button>`).join('')}
+      </div>
+      <div class="feedback-box" id="m4-fb"></div>
+    </div>
+  `;
+}
+
+function answerM4(idx) {
+  if(m4answered) return;
+  m4answered = true;
+  const qObj = M4_SHUFFLED[m4q];
+  const btns = document.querySelectorAll('#m4-question .answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[qObj.correct].classList.add('correct');
+  const fb = document.getElementById('m4-fb');
+  if(idx === qObj.correct) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box show ok';
+    fb.innerHTML = '✓ Правильно! ' + qObj.explain;
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box show fail';
+    fb.innerHTML = '✗ Неправильно. ' + qObj.explain;
+  }
+  document.getElementById('m4-next').classList.add('show');
+}
+
+function m4Next() {
+  m4q++;
+  if(m4q >= M4_SHUFFLED.length) {
+    document.getElementById('m4-question').innerHTML = '';
+    document.getElementById('m4-next').classList.remove('show');
+    document.getElementById('m4-prog').style.width = '100%';
+    document.getElementById('m4-prog-lbl').textContent = M4_SHUFFLED.length + ' / ' + M4_SHUFFLED.length;
+    document.getElementById('m4-complete').classList.add('show');
+  } else {
+    renderM4Question();
+  }
+}
+
+// =============== MISSION 5 ===============
+let m5order = [];
+
+function initM5() {
+  document.getElementById('m5-complete').classList.remove('show');
+  document.getElementById('m5-fb').className = 'feedback-box';
+
+  const shuffled = [...TIMELINE_EVENTS].sort(() => Math.random() - 0.5);
+  m5order = shuffled.map(e => e.id);
+
+  const container = document.getElementById('m5-drag-container');
+  container.innerHTML = '';
+
+  const list = document.createElement('div');
+  list.id = 'm5-list';
+  list.style.cssText = 'display:flex; flex-direction:column; gap:8px;';
+
+  shuffled.forEach((ev, idx) => {
+    const item = document.createElement('div');
+    item.className = 'draggable';
+    item.draggable = true;
+    item.dataset.id = ev.id;
+    item.innerHTML = `<span style="color:var(--text-dim);font-family:Share Tech Mono,monospace;font-size:0.8em;margin-right:8px;">${idx+1}.</span> ${ev.text}`;
+    item.style.cssText += 'display:flex; align-items:center; cursor:grab;';
+
+    item.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text', ev.id);
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      const dragging = list.querySelector('.dragging');
+      if(dragging && dragging !== item) {
+        const rect = item.getBoundingClientRect();
+        const mid = rect.top + rect.height / 2;
+        if(e.clientY < mid) list.insertBefore(dragging, item);
+        else list.insertBefore(dragging, item.nextSibling);
+      }
+    });
+
+    list.appendChild(item);
+  });
+
+  list.addEventListener('dragover', e => e.preventDefault());
+  container.appendChild(list);
+
+  // update numbering on drop
+  list.addEventListener('dragend', updateM5Numbers);
+}
+
+function updateM5Numbers() {
+  const items = document.querySelectorAll('#m5-list .draggable');
+  items.forEach((item, i) => {
+    item.querySelector('span').textContent = (i+1) + '.';
+  });
+}
+
+function checkTimeline() {
+  const items = document.querySelectorAll('#m5-list .draggable');
+  const userOrder = [...items].map(el => el.dataset.id);
+  const correctOrder = TIMELINE_EVENTS.sort((a,b) => a.order - b.order).map(e => e.id);
+
+  let correct = 0;
+  userOrder.forEach((id, i) => { if(id === correctOrder[i]) correct++; });
+
+  const fb = document.getElementById('m5-fb');
+  if(correct === correctOrder.length) {
+    fb.className = 'feedback-box show ok';
+    fb.innerHTML = '✓ Відмінно! Хронологію розставлено абсолютно правильно!';
+    setTimeout(() => {
+      document.getElementById('m5-complete').classList.add('show');
+    }, 800);
+  } else {
+    fb.className = 'feedback-box show fail';
+    fb.innerHTML = `✗ Правильних позицій: ${correct} з ${correctOrder.length}. Підказка — згадай епізоди BBY/ABY і спробуй ще!`;
+    // show correct order hint
+    const hint = correctOrder.map((id, i) => {
+      const ev = TIMELINE_EVENTS.find(e => e.id === id);
+      return `${i+1}. ${ev.text} (${ev.year})`;
+    }).join('<br>');
+    fb.innerHTML += `<br><br><strong style="color:var(--text-dim)">Правильний порядок:</strong><br><span style="font-size:0.85em;color:var(--text-dim)">${hint}</span>`;
+  }
+}
+</script>
+</body>
+</html>
